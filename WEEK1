@@ -6,3 +6,120 @@ given kb
 if the traffic light is red the cars will stop 
 if the traffic light is green the cars will go 
 represent all the inferred rules and facts and resolve the conclusion "does the car stop"
+
+
+# Resolution in First Order Logic
+# Traffic Light Problem
+
+# Knowledge Base (KB)
+clauses = [
+    ["~RedLight", "Stops(x)"],
+    ["~GreenLight", "Goes(x)"],
+    ["RedLight"],
+    ["~Stops(Car1)"]  # Negated query
+]
+
+
+# Function to check variable
+def is_variable(x):
+    return x[0].islower()
+
+
+# Unification
+def unify(x, y):
+    if x == y:
+        return {}
+
+    if is_variable(x):
+        return {x: y}
+
+    if is_variable(y):
+        return {y: x}
+
+    return None
+
+
+# Apply substitution
+def substitute(literal, subs):
+    for var, value in subs.items():
+        literal = literal.replace(var, value)
+    return literal
+
+
+# Resolution function
+def resolve(c1, c2):
+
+    for l1 in c1:
+        for l2 in c2:
+
+            # Check complementary literals
+            if l1.startswith("~") and l1[1:] == l2:
+                subs = unify(l1[1:], l2)
+
+            elif l2.startswith("~") and l2[1:] == l1:
+                subs = unify(l2[1:], l1)
+
+            else:
+                continue
+
+            if subs is not None:
+
+                new_clause = []
+
+                for l in c1:
+                    if l != l1:
+                        new_clause.append(substitute(l, subs))
+
+                for l in c2:
+                    if l != l2:
+                        new_clause.append(substitute(l, subs))
+
+                return new_clause
+
+    return None
+
+
+# Display initial KB
+print("Knowledge Base:")
+for clause in clauses:
+    print(clause)
+
+
+# Resolution process
+print("\nResolution Steps:")
+
+while True:
+
+    found = False
+
+    for i in range(len(clauses)):
+        for j in range(i + 1, len(clauses)):
+
+            result = resolve(clauses[i], clauses[j])
+
+            if result is not None:
+
+                print(clauses[i], "AND", clauses[j])
+                print("Result:", result)
+
+                if len(result) == 0:
+                    print("\nEmpty clause obtained!")
+                    print("Conclusion: Car STOPS.")
+                    found = True
+                    break
+
+                if result not in clauses:
+                    clauses.append(result)
+
+                found = True
+                break
+
+        if found:
+            break
+
+    if found:
+        if result == []:
+            break
+    else:
+        print("No more resolution possible.")
+        break
