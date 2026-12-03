@@ -1,3 +1,8 @@
 nothing?
 resolution of first order logic
 wait ill send q 2 mins
+create a kb consisting of fol statements and prove the given query using resolution 
+given kb
+if the traffic light is red the cars will stop 
+if the traffic light is green the cars will go 
+represent all the inferred rules and facts and resolve the conclusion "does the car stop"
